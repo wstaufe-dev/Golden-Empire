@@ -8,6 +8,7 @@ Last updated 2026-12-26.
 | | |
 |---|---|
 | Play (public) | https://wstaufe-dev.github.io/Golden-Empire/ |
+| Play in claude.ai (private) | https://claude.ai/artifact/SjvhmAhLHCb74EWBBdU3df |
 | Play offline | `Play Offline.html` in the repository (double-click; no setup) |
 | Repository | https://github.com/wstaufe-dev/Golden-Empire (branch `main`) |
 | Download as zip | https://github.com/wstaufe-dev/Golden-Empire/archive/refs/heads/main.zip |
