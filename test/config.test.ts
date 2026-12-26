@@ -12,14 +12,19 @@ describe('loadConfig on the exported workbook', () => {
     expect(cfg.baseReels.map((r) => r.length)).toEqual([65, 71, 65, 85, 83]);
     expect(cfg.fgReels.map((r) => r.length)).toEqual([65, 71, 65, 85, 83]);
     expect(cfg.hnsReel).toHaveLength(100);
-    expect(cfg.hnsReel.filter((s) => s === cfg.money)).toHaveLength(12); // 12% MB per unweighted position
+    expect(cfg.hnsReel.filter((s) => s === cfg.money)).toHaveLength(8); // 8% coins per unweighted position
+    expect(cfg.frameReels.map((r) => [r.length, r.filter(Boolean).length])).toEqual(Array(5).fill([70, 2]));
+    expect(cfg.fgFrameReels.map((r) => [r.length, r.filter(Boolean).length])).toEqual(Array(5).fill([80, 1]));
+    expect(cfg.hnsFrameReels.map((t) => t.probability(t.items.indexOf(true)))).toEqual([0.039, 0.034, 0.036]);
+    expect(cfg.topUpCoin.weights).toEqual([50, 50]);
+    expect([cfg.hnsAutoTrigger, cfg.hnsCountdownCoins, cfg.encoreImperialCount]).toEqual([6, 6, 6]);
     expect(cfg.bet).toBe(80);
     expect(cfg.denomCents).toBe(1);
   });
 
-  it('has stacked M1s on every free games reel, with the same MB, SC1 and WW counts as before', () => {
+  it('has stacked M1s on every free games reel, with the same SC1 and WW counts as the base reels', () => {
     const count = (strip: number[], sym: string) => strip.filter((s) => s === cfg.symbolId[sym]).length;
-    expect(cfg.fgReels.map((r) => count(r, 'MB'))).toEqual([11, 11, 12, 9, 12]);
+    expect(cfg.fgReels.map((r) => count(r, 'MB'))).toEqual([10, 10, 11, 8, 11]);
     expect(cfg.fgReels.map((r) => count(r, 'SC1'))).toEqual(cfg.baseReels.map((r) => count(r, 'SC1')));
     expect(cfg.fgReels.map((r) => count(r, 'WW'))).toEqual(cfg.baseReels.map((r) => count(r, 'WW')));
     // Stacks of 4 or more M1 in a row (read around the end of the strip).
@@ -102,7 +107,10 @@ describe('loadConfig validation', () => {
     ['Grand in MB table', (r: any) => (r.mbTables[0].rows[10].entry = 'Grand'), /Grand is awarded by a full screen/],
     ['unknown table in draw', (r: any) => (r.mbTableDraw[2].name = 'Ultra'), /unknown table Ultra/],
     ['table missing from draw', (r: any) => r.mbTableDraw.pop(), /no row for table High/],
-    ['missing trigger row', (r: any) => r.hnsTrigger.pop(), /no row for 5 MB/],
+    ['missing trigger row', (r: any) => r.hnsTrigger.pop(), /no row for 5 items/],
+    ['bad overlay stop', (r: any) => (r.frameReels[1][3] = 'MB'), /Frame Reel2 stop 4: must be FRAME or GH/],
+    ['no frame on a Hold & Spin frame reel', (r: any) => (r.hnsFrameReels[2] = [{ symbol: 'GH', weight: 5 }]), /HoldnSpin Frame Reel 3: contains no FRAME/],
+    ['unknown top-up kind', (r: any) => (r.topUpDraw[0].kind = 'Gem'), /must be Coin or Frame/],
     ['missing setting', (r: any) => delete r.settings['HnS Respins'], /"HnS Respins"/],
     ['fractional increment', (r: any) => (r.jackpots[2].incrementPct = 0.7001), /not a whole centicredit/],
   ])('reports %s', (_name, patch, message) => {

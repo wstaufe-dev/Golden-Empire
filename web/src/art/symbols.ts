@@ -23,6 +23,12 @@ export interface SymbolArt {
   jackpotCoin(name: string): Texture;
   /** Empty Hold & Spin position. */
   emptyCell: Texture;
+  /** Jade frame drawn over a whole cell. */
+  frame: Texture;
+  /** Transparent cell (a blank stop on a frame overlay reel). */
+  blank: Texture;
+  /** Imperial coin (a coin under a jade frame): the value in deep jade with a jade ring (cached). */
+  imperialFor(label: CoinLabel): Texture;
   /** Coin with its value baked in (cached; pre-render known values with prebake). */
   coinFor(label: CoinLabel): Texture;
   /** Pre-renders coins for these credit values so spinning reels never render text. */
@@ -35,6 +41,7 @@ interface Manifest {
   valueCoin?: string;
   jackpotCoins?: Record<string, string>;
   emptyCell?: string;
+  frame?: string;
 }
 
 const W = CELL_W;
@@ -165,6 +172,54 @@ function jackpotCoin(name: string): Container {
   return c;
 }
 
+/** Carved jade border with gold corner caps, sitting just inside the cell edge. */
+function jadeFrame(): Container {
+  const c = new Container();
+  const x = 5, y = 5, w = W - 10, h = H - 10, t = 11;
+  const g = new Graphics()
+    // soft glow behind the frame
+    .roundRect(x - 2, y - 2, w + 4, h + 4, 14).stroke({ width: 6, color: 0x3fffc0, alpha: 0.18 })
+    // jade body: outer and inner edges with a carved bevel
+    .roundRect(x, y, w, h, 12).stroke({ width: t, color: 0x168a63 })
+    .roundRect(x + 1.5, y + 1.5, w - 3, h - 3, 11).stroke({ width: 2.5, color: 0x7ff0c8, alpha: 0.9 })
+    .roundRect(x + t - 1.5, y + t - 1.5, w - 2 * t + 3, h - 2 * t + 3, 7).stroke({ width: 2, color: 0x064a33 })
+    .roundRect(x + t / 2, y + t / 2, w - t, h - t, 9).stroke({ width: 1.2, color: 0xc8ffe8, alpha: 0.45 });
+  // carved notches along the long sides
+  for (let i = 1; i < 6; i++) {
+    const px = x + (w * i) / 6;
+    g.moveTo(px, y + 2).lineTo(px, y + t - 2).stroke({ width: 1.5, color: 0x064a33, alpha: 0.7 });
+    g.moveTo(px, y + h - t + 2).lineTo(px, y + h - 2).stroke({ width: 1.5, color: 0x064a33, alpha: 0.7 });
+  }
+  // gold corner caps
+  for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]] as const) {
+    g.moveTo(cx, cy + sy * 22).lineTo(cx, cy).lineTo(cx + sx * 26, cy).lineTo(cx + sx * 26, cy + sy * 7)
+      .lineTo(cx + sx * 7, cy + sy * 7).lineTo(cx + sx * 7, cy + sy * 22).closePath()
+      .fill(vgrad([[0, C.goldLight], [0.5, C.gold], [1, C.goldDark]])).stroke({ width: 1.5, color: 0x6b4510 });
+    g.circle(cx + sx * 4, cy + sy * 4, 2.5).fill(C.goldLight);
+  }
+  c.addChild(g);
+  return c;
+}
+
+/** Jade ring around a coin (part of the imperial coin). */
+function jadeRing(g: Graphics) {
+  const r = 50;
+  return g.circle(W / 2, H / 2, r + 3).stroke({ width: 6, color: 0x168a63 })
+    .circle(W / 2, H / 2, r + 5.5).stroke({ width: 1.5, color: 0x7ff0c8, alpha: 0.9 })
+    .circle(W / 2, H / 2, r + 0.5).stroke({ width: 1.5, color: 0x064a33 });
+}
+
+function imperialFace(): Container {
+  const c = new Container();
+  const r = 50;
+  c.addChild(jadeRing(new Graphics()
+    .circle(W / 2, H / 2, r + 2).fill({ color: 0x000000, alpha: 0.35 })
+    .circle(W / 2, H / 2, r).fill(rgrad([[0, C.goldLight], [0.55, C.gold], [1, C.goldDark]]))
+    .circle(W / 2, H / 2, r - 7).stroke({ width: 2, color: 0x8a5a14, alpha: 0.8 })
+    .circle(W / 2, H / 2, r - 12).fill(rgrad([[0, 0xfff6d8], [1, 0xf0d890]]))));
+  return c;
+}
+
 function emptyCell(): Container {
   const c = new Container();
   c.addChild(new Graphics()
@@ -219,7 +274,11 @@ export async function createSymbolArt(renderer: Renderer): Promise<SymbolArt> {
   const jackpots: Record<string, Texture> = {};
   for (const n of ['Mini', 'Minor', 'Major', 'Grand']) jackpots[n] = await load(manifest.jackpotCoins?.[n], () => jackpotCoin(n));
   const empty = await load(manifest.emptyCell, emptyCell);
+  const frameTex = await load(manifest.frame, jadeFrame);
+  const blankTex = bakeFixed(bake, new Container());
+  const imperialFaceTex = bakeFixed(bake, imperialFace());
   const valued = new Map<number, Texture>();
+  const imperial = new Map<string, Texture>();
 
   return {
     symbol: (name) => symbols[name] ?? Texture.WHITE,
@@ -227,9 +286,35 @@ export async function createSymbolArt(renderer: Renderer): Promise<SymbolArt> {
     valueCoin: valueTex,
     jackpotCoin: (name) => jackpots[name] ?? coinTex,
     emptyCell: empty,
+    frame: frameTex,
+    blank: blankTex,
+    imperialFor,
     coinFor,
     prebake: (values) => values.forEach((v) => coinFor({ credits: v })),
   };
+
+  function imperialFor(label: CoinLabel): Texture {
+    const key = 'jackpot' in label ? label.jackpot : String(label.credits);
+    let tex = imperial.get(key);
+    if (!tex) {
+      const c = new Container();
+      if ('jackpot' in label) {
+        // Jackpot plates keep their own colours, ringed in jade.
+        c.addChild(new Sprite(jackpots[label.jackpot] ?? coinTex), jadeRing(new Graphics()));
+      } else {
+        const t = new Text({
+          text: label.credits.toLocaleString('en-US'),
+          style: { fontFamily: FONT_TITLE, fontSize: label.credits >= 1000 ? 24 : 28, fontWeight: '900', fill: 0x0a5a40, stroke: { color: C.goldLight, width: 3, join: 'round' }, padding: 8 },
+        });
+        t.anchor.set(0.5);
+        t.position.set(W / 2, H / 2 + 2);
+        c.addChild(new Sprite(imperialFaceTex), t);
+      }
+      tex = bakeFixed(bake, c);
+      imperial.set(key, tex);
+    }
+    return tex;
+  }
 
   function coinFor(label: CoinLabel): Texture {
     if ('jackpot' in label) return jackpots[label.jackpot] ?? coinTex;

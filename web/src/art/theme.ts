@@ -11,9 +11,6 @@ export const GRID_H = CELL_H * ROWS;
 export const GRID_X = (DESIGN_W - GRID_W) / 2;
 export const GRID_Y = 784;
 
-/** The collection pot sits just above the reels, below open space under the meters. */
-export const POT_X = DESIGN_W / 2;
-export const POT_Y = 668;
 
 export const C = {
   bgTop: 0x5a0f12,

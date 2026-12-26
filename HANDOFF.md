@@ -17,41 +17,59 @@ Last updated 2026-12-26.
 
 ## State
 
-Starting point only: a copy of the Golden Fortune prototype (base game,
-free games, Hold & Spin, jackpots, Excel tools and simulator unchanged),
-renamed, with the tooling added in later prototypes:
+Playable and tuned. Built from the Golden Fortune prototype (base game,
+free games, jackpots, Excel tools, simulator), with:
 
-- macro workbook `math/GoldenEmpire.xlsm` (Tools tab and Export / Import
-  buttons) and its macro-free copy `math/GoldenEmpire.xlsx`;
-- `math/goldenempire.config.js` next to the JSON, so `Play Offline.html`
-  (committed) picks up a new export without a rebuild;
-- the claude.ai artifact build (`npm run build:artifact`);
-- built files left out of GitHub's language count.
+- **Jade frames** from overlay reels (blanks `GH` and `FRAME` only): one per
+  reel in the base game and in free games, one per position in Hold & Spin,
+  with its own frame reel per level (the last repeats).
+- **Trigger:** 6+ coins and frames combined (a framed coin counts two), or a
+  random trigger on 1–5 that tops the screen up to 6 with coins or frames
+  (50 : 50). Frames from the triggering spin carry into the bonus.
+- **Hold & Spin:** an unlimited open phase until 6 coins are held, then 3
+  respins reset by any coin or frame. A coin under a frame is an **imperial
+  coin**. Every held coin pays at the end of each level.
+- **Hold & Spin Encore:** 6+ imperial coins at the end of a level keep those
+  coins (as gold coins, paying again), clear everything else and play
+  another level; it repeats. A blackout pays the Grand once and ends the bonus.
+- **Dragon bar** in place of the bowl: in the base game and free games it
+  fills at random as coins and frames land (a tease) and fills up when the
+  random trigger fires; in Hold & Spin, six pearls light with imperial coins
+  under a COLLECTED counter.
+- Macro workbook `math/GoldenEmpire.xlsm` (Tools tab, Export / Import
+  buttons; the macro reads and checks the new tables) and its macro-free copy
+  `math/GoldenEmpire.xlsx`, with matching math.
+- `Play Offline.html`, the claude.ai artifact build, and built files left out
+  of GitHub's language count.
 
-## Planned design (agreed so far)
+Rules and the math summary are in [`docs/RULES.md`](docs/RULES.md):
+89.88% ± 0.34% RTP over 100M rounds; Hold & Spin 1 in 115 (natural 1 in 234,
+random 1 in 225); Encores 49.9 / 35.8 / 9.6 / 4.7%; open phase 3.0 spins.
 
-Bet, lines and jackpots stay as in Golden Fortune. New:
+## Workbook tables added for this game
 
-- **Jade frames** land from overlay reels (blanks and frames only) on all
-  five reels in the base game and free games, and on the individual reels in
-  Hold & Spin, with their own strips for each Hold & Spin level.
-- Frames on the spin that triggers Hold & Spin (base game or free games)
-  carry into the bonus at the same positions. Base-game frames never carry
-  into free games. On a double trigger, Hold & Spin plays before the free
-  games.
-- In Hold & Spin, a coin under a frame becomes an **imperial coin**. Six or
-  more imperial coins at the end start **Hold & Spin Encore**: the imperial
-  coins stay (and pay again at its end), everything else clears, and Encore
-  can repeat. The first phase of a level has unlimited spins while fewer than
-  6 coins are held.
-- The Grand pays once, on the first blackout of 15 coins.
-- The **dragon bar** replaces the pot: in the base game and free games it
-  fills at random to tease the mystery trigger and fills up when it fires;
-  in Hold & Spin, six segments light with imperial coins.
-- No jackpot ceilings and no random level-odds awards in this prototype.
+| Table | What it holds |
+|---|---|
+| `Frame Reel1–5` | base-game frame overlay strips (`GH` / `FRAME`) |
+| `FG Frame Reel1–5` | free-games frame overlay strips |
+| `HoldnSpin Frame Reel 1`, `2`, `3`, … | per-level frame reels (symbol, weight) |
+| `HoldnSpin Top-up Draw` | Coin / Frame weights for the random trigger's added items |
+| `HoldnSpin Trigger Draw` | random-trigger odds for 1–5 coins + frames (was the coin-only trigger table) |
+| Settings | `HnS Auto Trigger Items`, `HnS Countdown Coins`, `Encore Imperial Count` |
 
-Still to settle: the remaining logic questions (trigger counting, free-game
-details, per-level strips, blackout handling), then art, then math.
+## Open items
+
+- **Low coin values:** about 90% of Low coins are 40 cr, because imperial
+  coins pay again in every Encore. A richer Low ladder needs RTP from
+  elsewhere (Encore depth, the base game, or the free games).
+- **Base game is 37.0%**, a little over the ≈ 35% target: removing coins
+  from the base reels to make room for frames added low symbols.
+- **Hold & Spin is 1 in 115** against ≈ 1 in 120.
+- The Excel macro's new checks were written to match `src/engine/config.ts`
+  but have not been run in Excel here. The TypeScript exporter and checks
+  (what `Export Math Config.bat` runs) were.
+- Art is placeholder, drawn in code; the jade frame can be swapped for an
+  image (`"frame"` in `web/public/assets/manifest.json`).
 
 ## Rule: original content only
 

@@ -44,7 +44,8 @@ export class DebugPanel {
     this.pending = document.createElement('div');
     this.pending.style.cssText = 'color:#f3d27a;min-height:1.2em;margin-bottom:4px';
     const scenarios: [string, Scenario][] = [
-      ['Free games (3 SC1)', 'fg3'], ['Free games (5 SC1)', 'fg5'], ['Hold & Spin (6+ MB)', 'hns'],
+      ['Free games (3 SC1)', 'fg3'], ['Free games (5 SC1)', 'fg5'], ['Hold & Spin (6+ coins)', 'hns'],
+      ['Hold & Spin (random trigger)', 'draw'],
       ['FG + Hold & Spin', 'fg+hns'], ['Big line win', 'bigwin'],
     ];
     this.el.append(this.pending, ...scenarios.map(([l, s]) => btn(l, () => { hooks.force(s); this.pending.textContent = `Forced: ${l}`; })));

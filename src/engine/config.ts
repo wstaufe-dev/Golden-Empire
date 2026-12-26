@@ -20,10 +20,18 @@ export interface RawConfig {
   baseReels: string[][];
   fgReels: string[][];
   hnsReel: { symbol: string; weight: number }[];
+  /** Jade frame overlay strips (GH = blank, FRAME = frame), one per reel, base game and free games. */
+  frameReels: string[][];
+  fgFrameReels: string[][];
+  /** Hold & Spin frame reels, one weighted table per level (1 = Hold & Spin, 2 = Encore 1, …; the last repeats). */
+  hnsFrameReels: { symbol: string; weight: number }[][];
+  /** What each item added by a random trigger is: Coin or Frame, with weights. */
+  topUpDraw: { kind: string; weight: number }[];
   /** Coin prize tables (Low, Mid, High…), each a list of credit values or jackpot names with weights. */
   mbTables: { name: string; rows: { entry: string | number; weight: number }[] }[];
   /** Which MB table a base game spin uses. */
   mbTableDraw: { name: string; weight: number }[];
+  /** Random trigger for 1..auto-1 items (coins + frames) on screen. */
   hnsTrigger: { count: number; yes: number; no: number }[];
   jackpots: { name: string; reset: number; incrementPct: number; type: JackpotType }[];
   settings: Record<string, number>;
@@ -67,10 +75,17 @@ export interface GameConfig {
   fgReels: number[][];
   hnsReel: number[];
   hnsReelWeights: WeightedTable<number>; // items are stop indices
+  /** Overlay strips: true where a stop holds a jade frame. */
+  frameReels: boolean[][];
+  fgFrameReels: boolean[][];
+  /** Hold & Spin frame reel per level (index 0 = first level); true = frame. */
+  hnsFrameReels: WeightedTable<boolean>[];
+  /** Random-trigger top-up: true = add a coin, false = add a frame. */
+  topUpCoin: WeightedTable<boolean>;
   mbTables: MbTable[];
   /** Drawn at the start of each base game spin; items are indices into mbTables. */
   mbTableDraw: WeightedTable<number>;
-  /** hnsTriggerYes[n] / hnsTriggerTotal[n] = chance n MBs (1..auto-1) trigger Hold & Spin. */
+  /** hnsTriggerYes[n] / hnsTriggerTotal[n] = chance n items (coins + frames, 1..auto-1) trigger Hold & Spin. */
   hnsTriggerYes: number[];
   hnsTriggerTotal: number[];
   jackpots: Jackpot[];
@@ -81,7 +96,12 @@ export interface GameConfig {
   fgTriggerCount: number;
   fgAward: number;
   fgRetriggerAward: number;
+  /** Items (coins + frames; a framed coin counts two) that trigger Hold & Spin. */
   hnsAutoTrigger: number;
+  /** Coins held before the respin countdown starts (spins are unlimited until then). */
+  hnsCountdownCoins: number;
+  /** Imperial coins (coin + frame) held at the end of a level that start Hold & Spin Encore. */
+  encoreImperialCount: number;
   hnsRespins: number;
   hnsWeightedPositions: number;
   grandMbCount: number;
@@ -99,11 +119,13 @@ const WILD = 'WW';
 const SCATTER = 'SC1';
 const MONEY = 'MB';
 const GRAND = 'Grand';
+const FRAME = 'FRAME';
+const BLANK = 'GH';
 const MAX_WEIGHT_TOTAL = 2 ** 31;
 
 const REQUIRED_SETTINGS = [
   'Bet', 'Lines', 'FG Trigger SC1', 'FG Award', 'FG Retrigger Award',
-  'HnS Auto Trigger MB', 'HnS Respins', 'HnS Weighted Positions', 'Grand MB Count', 'Denomination Cents',
+  'HnS Auto Trigger Items', 'HnS Countdown Coins', 'Encore Imperial Count', 'HnS Respins', 'HnS Weighted Positions', 'Grand MB Count', 'Denomination Cents',
 ] as const;
 
 export function loadConfig(raw: RawConfig): GameConfig {
@@ -175,6 +197,37 @@ export function loadConfig(raw: RawConfig): GameConfig {
   raw.hnsReel.forEach(({ weight }, i) => { if (!isPosInt(weight)) fail(`HoldnSpin Reel stop ${i + 1}: weight must be a positive integer (got ${weight})`); });
   if (!raw.hnsReel.some((s) => s.symbol === MONEY)) fail(`HoldnSpin Reel: contains no ${MONEY}`);
 
+  // Jade frame overlays
+  const overlay = (name: string, s: string[]) => {
+    if (s.length < ROWS) fail(`${name}: only ${s.length} stops`);
+    s.forEach((v, i) => { if (v !== FRAME && v !== BLANK) fail(`${name} stop ${i + 1}: must be ${FRAME} or ${BLANK} (got ${v})`); });
+    return s.map((v) => v === FRAME);
+  };
+  if (raw.frameReels.length !== reels) fail(`Frame reels: expected ${reels} reels, found ${raw.frameReels.length}`);
+  if (raw.fgFrameReels.length !== reels) fail(`FG Frame reels: expected ${reels} reels, found ${raw.fgFrameReels.length}`);
+  const frameReels = raw.frameReels.map((s, i) => overlay(`Frame Reel${i + 1}`, s));
+  const fgFrameReels = raw.fgFrameReels.map((s, i) => overlay(`FG Frame Reel${i + 1}`, s));
+  if (raw.hnsFrameReels.length === 0) fail('HoldnSpin Frame Reel 1: table missing');
+  const hnsFrameReels = raw.hnsFrameReels.map((t, l) => {
+    const name = `HoldnSpin Frame Reel ${l + 1}`;
+    if (t.length === 0) fail(`${name}: table is empty`);
+    t.forEach(({ symbol, weight }, i) => {
+      if (symbol !== FRAME && symbol !== BLANK) fail(`${name} row ${i + 1}: must be ${FRAME} or ${BLANK} (got ${symbol})`);
+      if (!isPosInt(weight)) fail(`${name} row ${i + 1}: weight must be a positive integer (got ${weight})`);
+    });
+    if (!t.some((x) => x.symbol === FRAME)) fail(`${name}: contains no ${FRAME}`);
+    if (t.reduce((a, x) => a + x.weight, 0) >= MAX_WEIGHT_TOTAL) fail(`${name}: weight total must be below 2^31`);
+    return new WeightedTable(t.map((x) => x.symbol === FRAME), t.map((x) => x.weight));
+  });
+  const topKinds = new Set<string>();
+  raw.topUpDraw.forEach(({ kind, weight }, i) => {
+    if (kind !== 'Coin' && kind !== 'Frame') fail(`HoldnSpin Top-up Draw row ${i + 1}: must be Coin or Frame (got ${kind})`);
+    if (topKinds.has(kind)) fail(`HoldnSpin Top-up Draw: duplicate row for ${kind}`);
+    topKinds.add(kind);
+    if (!isNonNegInt(weight)) fail(`HoldnSpin Top-up Draw row ${i + 1}: weight must be a whole number, 0 or more (got ${weight})`);
+  });
+  if (raw.topUpDraw.reduce((a, x) => a + (x.weight || 0), 0) <= 0) fail('HoldnSpin Top-up Draw: weights must have a positive total');
+
   // Jackpots
   const bet = settings['Bet'];
   const jackpotIndex: Record<string, number> = {};
@@ -231,21 +284,23 @@ export function loadConfig(raw: RawConfig): GameConfig {
   for (const { name } of raw.mbTables) if (!drawn.has(name)) fail(`MB Table Draw: no row for table ${name}`);
 
   // Hold & Spin trigger draw for 1..auto-1 MBs
-  const auto = settings['HnS Auto Trigger MB'];
+  const auto = settings['HnS Auto Trigger Items'];
   const hnsTriggerYes = new Array<number>(auto).fill(0);
   const hnsTriggerTotal = new Array<number>(auto).fill(0);
   for (const { count, yes, no } of raw.hnsTrigger) {
-    if (!Number.isInteger(count) || count < 1 || count >= auto) { fail(`HoldnSpin MB Trigger: count ${count} outside 1..${auto - 1}`); continue; }
-    if (!isNonNegInt(yes) || !isNonNegInt(no) || yes + no === 0) fail(`HoldnSpin MB Trigger: count ${count} needs non-negative integer weights with a positive total`);
-    if (hnsTriggerTotal[count]) fail(`HoldnSpin MB Trigger: duplicate row for ${count}`);
+    if (!Number.isInteger(count) || count < 1 || count >= auto) { fail(`HoldnSpin Trigger Draw: count ${count} outside 1..${auto - 1}`); continue; }
+    if (!isNonNegInt(yes) || !isNonNegInt(no) || yes + no === 0) fail(`HoldnSpin Trigger Draw: count ${count} needs non-negative integer weights with a positive total`);
+    if (hnsTriggerTotal[count]) fail(`HoldnSpin Trigger Draw: duplicate row for ${count}`);
     hnsTriggerYes[count] = yes;
     hnsTriggerTotal[count] = yes + no;
   }
-  for (let n = 1; n < auto; n++) if (!hnsTriggerTotal[n]) fail(`HoldnSpin MB Trigger: no row for ${n} MB`);
+  for (let n = 1; n < auto; n++) if (!hnsTriggerTotal[n]) fail(`HoldnSpin Trigger Draw: no row for ${n} items`);
 
   const cells = reels * ROWS;
   if (settings['Grand MB Count'] > cells) fail(`Setting "Grand MB Count" (${settings['Grand MB Count']}) exceeds the ${cells} positions`);
-  if (settings['HnS Auto Trigger MB'] > cells) fail(`Setting "HnS Auto Trigger MB" exceeds the ${cells} positions`);
+  if (auto > 2 * cells) fail(`Setting "HnS Auto Trigger Items" exceeds twice the ${cells} positions`);
+  if (settings['HnS Countdown Coins'] > cells) fail(`Setting "HnS Countdown Coins" exceeds the ${cells} positions`);
+  if (settings['Encore Imperial Count'] > cells) fail(`Setting "Encore Imperial Count" exceeds the ${cells} positions`);
   if (settings['FG Trigger SC1'] > reels) fail(`Setting "FG Trigger SC1" exceeds the number of reels`);
 
   if (raw.hnsReel.reduce((a, s) => a + s.weight, 0) >= MAX_WEIGHT_TOTAL) fail('HoldnSpin Reel Weights: weight total must be below 2^31');
@@ -269,6 +324,10 @@ export function loadConfig(raw: RawConfig): GameConfig {
     fgReels,
     hnsReel,
     hnsReelWeights: new WeightedTable(hnsReel.map((_, i) => i), raw.hnsReel.map((s) => s.weight)),
+    frameReels,
+    fgFrameReels,
+    hnsFrameReels,
+    topUpCoin: new WeightedTable(raw.topUpDraw.filter((x) => x.weight > 0).map((x) => x.kind === 'Coin'), raw.topUpDraw.filter((x) => x.weight > 0).map((x) => x.weight)),
     mbTables: mbParsed.map(({ name, items, weights }) => ({ name, prizes: new WeightedTable(items, weights) })),
     mbTableDraw: new WeightedTable(raw.mbTableDraw.map((d) => mbTableIndex[d.name]), raw.mbTableDraw.map((d) => d.weight)),
     hnsTriggerYes,
@@ -281,6 +340,8 @@ export function loadConfig(raw: RawConfig): GameConfig {
     fgAward: settings['FG Award'],
     fgRetriggerAward: settings['FG Retrigger Award'],
     hnsAutoTrigger: auto,
+    hnsCountdownCoins: settings['HnS Countdown Coins'],
+    encoreImperialCount: settings['Encore Imperial Count'],
     hnsRespins: settings['HnS Respins'],
     hnsWeightedPositions: settings['HnS Weighted Positions'],
     grandMbCount: settings['Grand MB Count'],

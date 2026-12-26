@@ -5,7 +5,7 @@
  */
 import { countSymbol, evaluateLines, windowFor, type GameConfig } from '../../../src/engine/index.ts';
 
-export type Scenario = 'fg3' | 'fg5' | 'hns' | 'fg+hns' | 'bigwin';
+export type Scenario = 'fg3' | 'fg5' | 'hns' | 'draw' | 'fg+hns' | 'bigwin';
 
 interface Window { stop: number; sc: number; mb: number }
 
@@ -38,10 +38,17 @@ export function findStops(cfg: GameConfig, scenario: Scenario): number[] | null 
   switch (scenario) {
     case 'fg3': return choose(w.map((_, r) => (r < 3 ? withSc(r, false) : none(r))));
     case 'fg5': return choose(w.map((_, r) => withSc(r, false)));
+    case 'draw': // 2–4 coins, no scatter: main.ts forces the random trigger and a blank frame overlay
+      return around(w.map((_, r) => w[r].filter((x) => x.sc === 0)), 2, 4);
+    // Coins alone reach the trigger count: search windows that show at least one coin (frames still land as drawn).
     case 'hns':
-      return around(w.map((_, r) => w[r].filter((x) => x.sc === 0)), cfg.hnsAutoTrigger, cfg.hnsAutoTrigger + 2);
+      return around(w.map((_, r) => w[r].filter((x) => x.sc === 0 && x.mb > 0)), cfg.hnsAutoTrigger, cfg.hnsAutoTrigger + 2);
     case 'fg+hns':
-      return around(w.map((_, r) => (r < 3 ? w[r].filter((x) => x.sc === 1) : w[r].filter((x) => x.sc === 0))), cfg.hnsAutoTrigger, cfg.hnsAutoTrigger + 2);
+      return around(w.map((_, r) => {
+        const sc = w[r].filter((x) => (r < 3 ? x.sc === 1 : x.sc === 0));
+        const withCoins = sc.filter((x) => x.mb > 0);
+        return withCoins.length ? withCoins : sc;
+      }), 1, cfg.hnsAutoTrigger + 2); // short of 6, main.ts forces the random trigger
     case 'bigwin': {
       let best: number[] | null = null;
       let bestPay = -1;

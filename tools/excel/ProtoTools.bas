@@ -379,18 +379,23 @@ End Function
 Private Function BuildConfig(ByVal ws As Worksheet, ByVal problems As Collection) As String
     If ws Is Nothing Then Exit Function
     Dim tables As Object, settings As Object, mbTables As Object, reels As Collection, fgReels As Collection
+    Dim frameReels As Collection, fgFrameReels As Collection, hnsFrameReels As Collection
     Dim i As Long, reelStop As Long, col As Long, row As Variant, header As String, tableName As String
     Set tables = CreateObject("Scripting.Dictionary")
     Set mbTables = CreateObject("Scripting.Dictionary")
     Set settings = CreateObject("Scripting.Dictionary")
     Set reels = New Collection
     Set fgReels = New Collection
+    Set frameReels = New Collection
+    Set fgFrameReels = New Collection
+    Set hnsFrameReels = New Collection
     tables.Add "Symbols", ReadTable(ws, "Symbols", 1, problems)
     tables.Add "Pays", ReadTable(ws, "Pays", 4, problems)
     tables.Add "Lines", ReadTable(ws, "Lines", 6, problems)
     tables.Add "HoldnSpin Reel", ReadTable(ws, "HoldnSpin Reel", 2, problems)
     tables.Add "MB Table Draw", ReadTable(ws, "MB Table Draw", 2, problems)
-    tables.Add "HoldnSpin MB Trigger", ReadTable(ws, "HoldnSpin MB Trigger", 3, problems)
+    tables.Add "HoldnSpin Trigger Draw", ReadTable(ws, "HoldnSpin Trigger Draw", 3, problems)
+    tables.Add "HoldnSpin Top-up Draw", ReadTable(ws, "HoldnSpin Top-up Draw", 2, problems)
     tables.Add "Jackpot", ReadTable(ws, "Jackpot", 4, problems)
     For Each row In ReadTable(ws, "Setting", 2, problems)
         settings(CellText(row(0))) = row(1)
@@ -404,7 +409,14 @@ Private Function BuildConfig(ByVal ws As Worksheet, ByVal problems As Collection
     End If
     For i = 1 To 5
         fgReels.Add ReadRows(ws, HeaderCol(ws, "FG Reel" & i, problems), 1, problems)
+        frameReels.Add ReadRows(ws, HeaderCol(ws, "Frame Reel" & i, problems), 1, problems)
+        fgFrameReels.Add ReadRows(ws, HeaderCol(ws, "FG Frame Reel" & i, problems), 1, problems)
     Next i
+    ' Hold & Spin frame reels, one per level: "HoldnSpin Frame Reel 1", "HoldnSpin Frame Reel 2", ... with no gaps.
+    Do While HeaderCol(ws, "HoldnSpin Frame Reel " & (hnsFrameReels.Count + 1), problems, False) <> 0
+        hnsFrameReels.Add ReadTable(ws, "HoldnSpin Frame Reel " & (hnsFrameReels.Count + 1), 2, problems)
+    Loop
+    If hnsFrameReels.Count = 0 Then problems.Add "HoldnSpin Frame Reel 1: expected one header in row 1, found 0."
     ' Coin prize tables: every "MBPay <name>" header in row 1, left to right.
     For col = 1 To LastHeader(ws)
         If VarType(ws.Cells(1, col).Value2) = vbString Then
@@ -420,6 +432,7 @@ Private Function BuildConfig(ByVal ws As Worksheet, ByVal problems As Collection
         End If
     Next col
     ValidateConfig tables, reels, fgReels, mbTables, settings, problems
+    ValidateFrames tables, frameReels, fgFrameReels, hnsFrameReels, settings, problems
     If problems.Count > 0 Then Exit Function
 
     Dim parts As Collection, objects As Collection, key As Variant, rows As Collection
@@ -448,13 +461,29 @@ Private Function BuildConfig(ByVal ws As Worksheet, ByVal problems As Collection
     parts.Add Field("fgReels", "[" & JoinParts(objects) & "]")
     parts.Add Field("hnsReel", TableJson(tables("HoldnSpin Reel"), "symbol weight", "sn"))
     Set objects = New Collection
+    For Each rows In frameReels
+        objects.Add ColumnJson(rows)
+    Next rows
+    parts.Add Field("frameReels", "[" & JoinParts(objects) & "]")
+    Set objects = New Collection
+    For Each rows In fgFrameReels
+        objects.Add ColumnJson(rows)
+    Next rows
+    parts.Add Field("fgFrameReels", "[" & JoinParts(objects) & "]")
+    Set objects = New Collection
+    For Each rows In hnsFrameReels
+        objects.Add TableJson(rows, "symbol weight", "sn")
+    Next rows
+    parts.Add Field("hnsFrameReels", "[" & JoinParts(objects) & "]")
+    parts.Add Field("topUpDraw", TableJson(tables("HoldnSpin Top-up Draw"), "kind weight", "sn"))
+    Set objects = New Collection
     For Each key In mbTables.Keys
         objects.Add "{" & Field("name", JsonString(CStr(key))) & "," & _
                     Field("rows", TableJson(mbTables(key), "entry weight", "vn")) & "}"
     Next key
     parts.Add Field("mbTables", "[" & JoinParts(objects) & "]")
     parts.Add Field("mbTableDraw", TableJson(tables("MB Table Draw"), "name weight", "sn"))
-    parts.Add Field("hnsTrigger", TableJson(tables("HoldnSpin MB Trigger"), "count yes no", "nnn"))
+    parts.Add Field("hnsTrigger", TableJson(tables("HoldnSpin Trigger Draw"), "count yes no", "nnn"))
     parts.Add Field("jackpots", TableJson(tables("Jackpot"), "name reset incrementPct type", "snns"))
     Set objects = New Collection
     For Each key In settings.Keys
@@ -570,8 +599,8 @@ Private Sub ValidateConfig(ByVal tables As Object, ByVal reels As Collection, By
     For Each key In Array("WW", "SC1", "MB")
         If Not symbols.Exists(key) Then problems.Add "Symbols: required symbol " & key & " missing."
     Next key
-    For Each key In Array("Bet", "Lines", "FG Trigger SC1", "FG Award", "FG Retrigger Award", "HnS Auto Trigger MB", _
-                          "HnS Respins", "HnS Weighted Positions", "Grand MB Count", "Denomination Cents")
+    For Each key In Array("Bet", "Lines", "FG Trigger SC1", "FG Award", "FG Retrigger Award", "HnS Auto Trigger Items", _
+                          "HnS Countdown Coins", "Encore Imperial Count", "HnS Respins", "HnS Weighted Positions", "Grand MB Count", "Denomination Cents")
         If Not Whole(settings(key), 1) Then problems.Add "Setting " & key & " must be a positive integer."
     Next key
 
@@ -676,28 +705,88 @@ Private Sub ValidateConfig(ByVal tables As Object, ByVal reels As Collection, By
         If Not drawn.Exists(key) Then problems.Add "MB Table Draw: no row for table " & key & "."
     Next key
 
-    ' Hold & Spin trigger draw for 1 .. (auto trigger - 1) MBs
+    ' Hold & Spin trigger draw for 1 .. (auto trigger - 1) items (coins + frames)
     Dim autoTrigger As Variant
-    autoTrigger = settings("HnS Auto Trigger MB")
+    autoTrigger = settings("HnS Auto Trigger Items")
     If Whole(autoTrigger, 1) Then
-        For Each row In tables("HoldnSpin MB Trigger")
+        For Each row In tables("HoldnSpin Trigger Draw")
             If Whole(row(0), 1, autoTrigger - 1) Then
                 name = CellText(row(0))
-                AddUnique counts, name, "HoldnSpin MB Trigger: duplicate row for " & name, problems
-                CheckChance row(1), row(2), "HoldnSpin MB Trigger " & name, problems
+                AddUnique counts, name, "HoldnSpin Trigger Draw: duplicate row for " & name, problems
+                CheckChance row(1), row(2), "HoldnSpin Trigger Draw " & name, problems
             Else
-                problems.Add "HoldnSpin MB Trigger: count " & CellText(row(0)) & " outside 1.." & (autoTrigger - 1) & "."
+                problems.Add "HoldnSpin Trigger Draw: count " & CellText(row(0)) & " outside 1.." & (autoTrigger - 1) & "."
             End If
         Next row
         For i = 1 To CLng(autoTrigger) - 1
-            If Not counts.Exists(CStr(i)) Then problems.Add "HoldnSpin MB Trigger: no row for " & i & " MB."
+            If Not counts.Exists(CStr(i)) Then problems.Add "HoldnSpin Trigger Draw: no row for " & i & " items."
         Next i
     End If
 
     ' Limits from the 5 x 3 screen
     If Whole(settings("Grand MB Count"), 16) Then problems.Add "Setting Grand MB Count exceeds the 15 positions."
-    If Whole(settings("HnS Auto Trigger MB"), 16) Then problems.Add "Setting HnS Auto Trigger MB exceeds the 15 positions."
+    If Whole(settings("HnS Auto Trigger Items"), 31) Then problems.Add "Setting HnS Auto Trigger Items exceeds twice the 15 positions."
+    If Whole(settings("HnS Countdown Coins"), 16) Then problems.Add "Setting HnS Countdown Coins exceeds the 15 positions."
+    If Whole(settings("Encore Imperial Count"), 16) Then problems.Add "Setting Encore Imperial Count exceeds the 15 positions."
     If Whole(settings("FG Trigger SC1"), 6) Then problems.Add "Setting FG Trigger SC1 exceeds the number of reels."
+End Sub
+
+' Jade frame overlays: strips of FRAME and GH (blank), Hold & Spin frame reels per level, and the top-up draw.
+' Keep in step with src/engine/config.ts.
+Private Sub ValidateFrames(ByVal tables As Object, ByVal frameReels As Collection, ByVal fgFrameReels As Collection, _
+                           ByVal hnsFrameReels As Collection, ByVal settings As Object, ByVal problems As Collection)
+    Dim rows As Collection, row As Variant, i As Long, j As Long, name As String, label As String
+    Dim total As Double, hasFrame As Boolean, kinds As Object
+    CheckOverlay frameReels, "Frame Reel", problems
+    CheckOverlay fgFrameReels, "FG Frame Reel", problems
+    i = 0
+    For Each rows In hnsFrameReels
+        i = i + 1
+        label = "HoldnSpin Frame Reel " & i
+        If rows.Count = 0 Then problems.Add label & ": table is empty."
+        j = 0
+        total = 0
+        hasFrame = False
+        For Each row In rows
+            j = j + 1
+            name = CellText(row(0))
+            If name <> "FRAME" And name <> "GH" Then problems.Add label & " row " & j & ": must be FRAME or GH."
+            If name = "FRAME" Then hasFrame = True
+            total = total + CheckWeight(row(1), label & " row " & j, problems)
+        Next row
+        If rows.Count > 0 And Not hasFrame Then problems.Add label & ": contains no FRAME."
+        If total >= 2147483648# Then problems.Add label & ": weight total must be below 2^31."
+    Next rows
+    Set kinds = CreateObject("Scripting.Dictionary")
+    total = 0
+    j = 0
+    For Each row In tables("HoldnSpin Top-up Draw")
+        j = j + 1
+        name = CellText(row(0))
+        label = "HoldnSpin Top-up Draw row " & j
+        If name <> "Coin" And name <> "Frame" Then problems.Add label & ": must be Coin or Frame."
+        AddUnique kinds, name, "HoldnSpin Top-up Draw: duplicate row for " & name, problems
+        If Not Whole(row(1), 0) Then
+            problems.Add label & ": weight must be a whole number, 0 or more."
+        Else
+            total = total + row(1)
+        End If
+    Next row
+    If total <= 0 Then problems.Add "HoldnSpin Top-up Draw: weights must have a positive total."
+End Sub
+
+Private Sub CheckOverlay(ByVal strips As Collection, ByVal prefix As String, ByVal problems As Collection)
+    Dim rows As Collection, row As Variant, i As Long, j As Long, name As String
+    For Each rows In strips
+        i = i + 1
+        If rows.Count < 3 Then problems.Add prefix & i & ": needs at least 3 stops."
+        j = 0
+        For Each row In rows
+            j = j + 1
+            name = CellText(row(0))
+            If name <> "FRAME" And name <> "GH" Then problems.Add prefix & i & " stop " & j & ": must be FRAME or GH."
+        Next row
+    Next rows
 End Sub
 
 Private Sub CheckStrips(ByVal strips As Collection, ByVal prefix As String, ByVal symbols As Object, _

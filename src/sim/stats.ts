@@ -24,6 +24,9 @@ export function componentDefs(cfg: GameConfig): ComponentDef[] {
 }
 
 /** Upper bounds (× bet, exclusive) of the win-size buckets; the final bucket is open-ended. */
+/** Encore depth buckets: 0, 1, …, ENCORE_BUCKETS-1 or more. */
+export const ENCORE_BUCKETS = 6;
+
 export const WIN_BUCKETS = [0, 1, 2, 5, 10, 20, 50, 100, 500, Infinity] as const;
 
 export interface Stats {
@@ -55,6 +58,22 @@ export interface Stats {
   hnsAwardByTable: number[];
   /** Hold & Spin endings by number of locked positions (index 0..15). */
   hnsLocked: number[];
+  /** Hold & Spin plays by Encores reached (index 0 = none … last = that many or more). */
+  hnsEncores: number[];
+  /** Spins played in the unlimited first phase, summed over Hold & Spin plays. */
+  hnsOpenSpins: number;
+  /** Hold & Spin plays that had an unlimited first phase. */
+  hnsOpenPlays: number;
+  /** Blackouts (each pays the Grand). */
+  hnsBlackouts: number;
+  /** Hold & Spin coin credits paid by level (index 0 = first level), and plays reaching each level. */
+  hnsLevelCredits: number[];
+  hnsLevelPlays: number[];
+  /** Base-game screens by item count (coins + frames, 0..30). */
+  baseItemCount: number[];
+  /** Coins and frames added by random triggers. */
+  topUpCoins: number;
+  topUpFrames: number;
   /** Base-game spins by scatter count (index 0..5). */
   baseScatterCount: number[];
   /** Base-game spins by MB count (index 0..15). */
@@ -83,6 +102,12 @@ export function emptyStats(cfg: GameConfig): Stats {
     hnsBaseAuto: 0, hnsBaseDraw: 0, hnsFreeAuto: 0, hnsFreeDraw: 0, hnsAward: 0,
     mbTableRounds: cfg.mbTables.map(() => 0), hnsByTable: cfg.mbTables.map(() => 0), hnsAwardByTable: cfg.mbTables.map(() => 0),
     hnsLocked: new Array(cells + 1).fill(0),
+    hnsEncores: new Array(ENCORE_BUCKETS).fill(0),
+    hnsOpenSpins: 0, hnsOpenPlays: 0, hnsBlackouts: 0,
+    hnsLevelCredits: new Array(ENCORE_BUCKETS + 1).fill(0),
+    hnsLevelPlays: new Array(ENCORE_BUCKETS + 1).fill(0),
+    baseItemCount: new Array(2 * cells + 1).fill(0),
+    topUpCoins: 0, topUpFrames: 0,
     baseScatterCount: new Array(cfg.reels + 1).fill(0),
     baseMbCount: new Array(cells + 1).fill(0),
     winBuckets: new Array(WIN_BUCKETS.length).fill(0),
@@ -140,6 +165,7 @@ export function record(s: Stats, r: RoundResult): void {
         if (e.mode === 'base') {
           s.baseScatterCount[e.scatterCount]++;
           s.baseMbCount[e.mbCount]++;
+          s.baseItemCount[e.itemCount]++;
           if (e.freeGamesAwarded) s.fgTriggers++;
           if (e.hnsTrigger === 'auto') s.hnsBaseAuto++;
           if (e.hnsTrigger === 'draw') s.hnsBaseDraw++;
@@ -149,8 +175,19 @@ export function record(s: Stats, r: RoundResult): void {
           if (e.hnsTrigger === 'auto') s.hnsFreeAuto++;
           if (e.hnsTrigger === 'draw') s.hnsFreeDraw++;
         }
+        for (const t of e.topUps) { if (t.kind === 'coin') s.topUpCoins++; else s.topUpFrames++; }
         break;
+      case 'hnsLevelEnd': {
+        const l = Math.min(e.level, ENCORE_BUCKETS + 1) - 1;
+        s.hnsLevelPlays[l]++;
+        s.hnsLevelCredits[l] += e.creditTotal + e.jackpotTotal;
+        if (e.blackout) s.hnsBlackouts++;
+        break;
+      }
       case 'hnsEnd':
+        s.hnsEncores[Math.min(e.levels - 1, ENCORE_BUCKETS - 1)]++;
+        s.hnsOpenSpins += e.openSpins;
+        if (e.openSpins > 0) s.hnsOpenPlays++;
         if (e.mode === 'base') { hnsBase += e.total; hnsBaseTriggered = true; }
         else { hnsFree += e.total; hnsFreeTriggered = true; }
         s.hnsAward += e.total;

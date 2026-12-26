@@ -1,5 +1,5 @@
-/** Glowing sparks that arc from a coin up into the pot. */
-import { Container, Sprite, type Texture } from 'pixi.js';
+/** Glowing sparks that arc from a coin up into the dragon bar, and glow textures. */
+import { Container, Graphics, Sprite, type Renderer, type Texture } from 'pixi.js';
 import type { Anim } from './anim.ts';
 
 interface Point { x: number; y: number }
@@ -79,4 +79,12 @@ function bezier(a: Point, c: Point, b: Point, t: number): Point {
 
 function easeInOut(t: number) {
   return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+}
+
+/** Soft round glow, used for the pot halo and for particles. */
+export function glowTexture(renderer: Renderer, radius = 32): Texture {
+  const g = new Graphics();
+  for (let i = 10; i >= 1; i--) g.circle(radius, radius, (radius * i) / 10).fill({ color: 0xffffff, alpha: 0.05 + (10 - i) * 0.012 });
+  g.circle(radius, radius, radius * 0.22).fill({ color: 0xffffff, alpha: 0.9 });
+  return renderer.generateTexture({ target: g, resolution: 2 });
 }

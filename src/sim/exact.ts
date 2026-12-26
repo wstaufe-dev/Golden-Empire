@@ -18,6 +18,9 @@ export interface ExactBase {
   scatterDist: number[];
   pFreeGames: number;
   mbDist: number[];
+  /** Frames per base screen, and coins + frames per base screen. */
+  frameDist: number[];
+  itemDist: number[];
   pHnsAuto: number;
   pHnsDraw: number;
   pHns: number;
@@ -82,9 +85,12 @@ export function exactBase(cfg: GameConfig): ExactBase {
   const pFreeGames = scatterDist.reduce((a, p, n) => a + (n >= cfg.fgTriggerCount ? p : 0), 0);
 
   const mbDist = screenCountDist(cfg, strips, cfg.money);
+  // The frame overlay stops independently of the symbol reels, so its count convolves with the coin count.
+  const frameDist = cfg.frameReels.map((s) => windowCountDist(s.map((f) => (f ? 1 : 0)), 1, cfg.rows)).reduce(convolve, [1]);
+  const itemDist = convolve(mbDist, frameDist);
   let pHnsAuto = 0;
   let pHnsDraw = 0;
-  mbDist.forEach((p, n) => {
+  itemDist.forEach((p, n) => {
     if (n >= cfg.hnsAutoTrigger) pHnsAuto += p;
     else if (n > 0) pHnsDraw += (p * cfg.hnsTriggerYes[n]) / cfg.hnsTriggerTotal[n];
   });
@@ -94,7 +100,7 @@ export function exactBase(cfg: GameConfig): ExactBase {
   const pMbWeighted = mbStops.reduce((a, [, i]) => a + cfg.hnsReelWeights.probability(i), 0);
 
   return {
-    lineReturn, scatterReturn, scatterDist, pFreeGames, mbDist,
+    lineReturn, scatterReturn, scatterDist, pFreeGames, mbDist, frameDist, itemDist,
     pHnsAuto, pHnsDraw, pHns: pHnsAuto + pHnsDraw, pMbUnweighted, pMbWeighted,
   };
 }

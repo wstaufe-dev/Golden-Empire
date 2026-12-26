@@ -158,10 +158,12 @@ be in any order.
 ## Playable game
 
 The game in `web/` is an original East Asian theme (from the Golden Fortune prototype), laid out in
-portrait (720 × 1280 design size): jackpot meters at the top, a collection pot
-above the reels that coin sparks fly into, and the reels at the bottom. It is made of
-placeholder art drawn in code: 福 禄 寿 喜 tiles, A–10 ranks, a WILD plate,
-a red-envelope BONUS scatter, and cash coins.
+portrait (720 × 1280 design size): jackpot meters at the top, the dragon bar
+above the reels (coin and frame sparks fly into it; in Hold & Spin it shows six
+pearls that light with imperial coins, under a COLLECTED counter), and the
+reels at the bottom with their jade frame overlay. It is made of placeholder
+art drawn in code: 福 禄 寿 喜 tiles, A–10 ranks, a WILD plate, a red-envelope
+BONUS scatter, gold coins, jade frames and imperial coins.
 
 **Using real art.** List image files in `web/public/assets/manifest.json`.
 Any symbol you leave out keeps its placeholder.
@@ -169,7 +171,8 @@ Any symbol you leave out keeps its placeholder.
 ```json
 { "symbols": { "M1": "symbols/m1.png", "WW": "symbols/wild.png" },
   "coin": "symbols/coin.png", "valueCoin": "symbols/coin-plain.png",
-  "jackpotCoins": { "Major": "symbols/major.png" }, "emptyCell": "symbols/empty.png" }
+  "jackpotCoins": { "Major": "symbols/major.png" }, "emptyCell": "symbols/empty.png",
+  "frame": "symbols/jade-frame.png" }
 ```
 
 Images are cell-sized (136 × 112 design pixels) and are referenced relative to
@@ -177,7 +180,8 @@ Images are cell-sized (136 × 112 design pixels) and are referenced relative to
 
 **Debug panel** (⚙ or the D key). Each scenario sets up the next spin; the
 engine then plays the round normally.
-- **Forced scenarios:** 3 SC1, 5 SC1, Hold & Spin, free games + Hold & Spin, a big line win.
+- **Forced scenarios:** 3 SC1, 5 SC1, Hold & Spin from 6+ coins, Hold & Spin from the random
+  trigger, free games + Hold & Spin, a big line win.
 - **MB table:** force Low, Mid or High.
 - **Presentation:** turbo, and marking the weighted Hold & Spin position.
 - **Random numbers:** seeded or live.

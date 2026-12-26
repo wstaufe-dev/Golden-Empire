@@ -88,6 +88,18 @@ function mbTableNames(): string[] {
   return names;
 }
 
+/** The "<prefix>1", "<prefix>2", … headers in row 1, numbered from 1 with no gaps. */
+function numbered(prefix: string): string[] {
+  const names: string[] = [];
+  while (true) {
+    const h = `${prefix}${names.length + 1}`;
+    let found = false;
+    for (let c = 1; c <= ws.columnCount; c++) if (cell(1, c) === h) found = true;
+    if (!found) return names;
+    names.push(h);
+  }
+}
+
 const str = (v: Cell) => String(v);
 const num = (v: Cell) => (typeof v === 'number' ? v : Number.NaN);
 
@@ -102,12 +114,16 @@ const raw: RawConfig = {
   baseReels: [1, 2, 3, 4, 5].map((i) => column(reelStopCol + i).map(str)),
   fgReels: [1, 2, 3, 4, 5].map((i) => column(headerCol(`FG Reel${i}`)).map(str)),
   hnsReel: table('HoldnSpin Reel', 2).map(([s, w]) => ({ symbol: str(s), weight: num(w) })),
+  frameReels: [1, 2, 3, 4, 5].map((i) => column(headerCol(`Frame Reel${i}`)).map(str)),
+  fgFrameReels: [1, 2, 3, 4, 5].map((i) => column(headerCol(`FG Frame Reel${i}`)).map(str)),
+  hnsFrameReels: numbered('HoldnSpin Frame Reel ').map((h) => table(h, 2).map(([s, w]) => ({ symbol: str(s), weight: num(w) }))),
+  topUpDraw: table('HoldnSpin Top-up Draw', 2).map(([k, w]) => ({ kind: str(k), weight: num(w) })),
   mbTables: mbTableNames().map((name) => ({
     name,
     rows: table(`MBPay ${name}`, 2).map(([e, w]) => ({ entry: typeof e === 'number' ? e : str(e), weight: num(w) })),
   })),
   mbTableDraw: table('MB Table Draw', 2).map(([n, w]) => ({ name: str(n), weight: num(w) })),
-  hnsTrigger: table('HoldnSpin MB Trigger', 3).map(([n, y, no]) => ({ count: num(n), yes: num(y), no: num(no) })),
+  hnsTrigger: table('HoldnSpin Trigger Draw', 3).map(([n, y, no]) => ({ count: num(n), yes: num(y), no: num(no) })),
   jackpots: table('Jackpot', 4).map(([n, r, inc, t]) => ({
     name: str(n), reset: num(r), incrementPct: num(inc), type: str(t) as RawConfig['jackpots'][number]['type'],
   })),
@@ -121,4 +137,4 @@ writeFileSync(outPath, json);
 writeFileSync(outPath.replace(/\.json$/, '') + '.js', configScript(json));
 console.log(`Wrote ${outPath} (and .js) from ${xlsxPath} (sha256 ${raw.source.sha256.slice(0, 12)}…)`);
 console.log(`  ${cfg.symbols.length} symbols, ${cfg.lines.length} lines, base reels ${cfg.baseReels.map((r) => r.length).join('/')}, ` +
-  `HnS reel ${cfg.hnsReel.length} stops, MB tables ${cfg.mbTables.map((m) => `${m.name} (${m.prizes.items.length})`).join(', ')}, ${cfg.jackpots.length} jackpots`);
+  `HnS reel ${cfg.hnsReel.length} stops, ${cfg.hnsFrameReels.length} HnS frame reels, MB tables ${cfg.mbTables.map((m) => `${m.name} (${m.prizes.items.length})`).join(', ')}, ${cfg.jackpots.length} jackpots`);

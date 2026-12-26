@@ -2,7 +2,7 @@
 window.GOLDEN_EMPIRE_CONFIG = {
   "source": {
     "file": "GoldenEmpire.xlsm",
-    "sha256": "c22b308e6a8cccaa1ebba2ce6f2f4b19c49d17f29f3ef078dac792e2071fa67c"
+    "sha256": "33eebb3e3f3bb95887adb182fc253a496a7227ef77277ab932468848c6e1473b"
   },
   "symbols": [
     "M1",
@@ -332,7 +332,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "F4",
       "F3",
       "F4",
-      "MB",
+      "F5",
       "F2",
       "F5",
       "F4",
@@ -355,7 +355,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M3",
       "F4",
       "M1",
-      "MB",
+      "F4",
       "M2",
       "F5",
       "M1",
@@ -410,7 +410,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "F3",
       "MB",
       "MB",
-      "MB",
+      "F5",
       "F3",
       "M4",
       "M4",
@@ -428,7 +428,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M4",
       "M3",
       "F1",
-      "MB",
+      "F5",
       "M3",
       "M2",
       "F1",
@@ -464,7 +464,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "F3",
       "M1",
       "F1",
-      "MB",
+      "F3",
       "F2",
       "SC1",
       "F3",
@@ -498,7 +498,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M4",
       "M2",
       "WW",
-      "MB",
+      "F3",
       "M4"
     ],
     [
@@ -570,8 +570,8 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M3",
       "F2",
       "MB",
-      "MB",
-      "MB",
+      "F1",
+      "F2",
       "F4",
       "M3",
       "F5",
@@ -636,7 +636,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "F1",
       "F5",
       "F1",
-      "MB",
+      "F2",
       "F4",
       "F1",
       "M3",
@@ -669,7 +669,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M1",
       "F1",
       "F1",
-      "MB",
+      "F2",
       "WW",
       "M4"
     ]
@@ -736,7 +736,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M1",
       "M1",
       "M1",
-      "MB",
+      "F4",
       "M1",
       "M1",
       "M1",
@@ -809,7 +809,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M4",
       "M3",
       "F1",
-      "MB",
+      "F5",
       "M3",
       "M2",
       "F1",
@@ -879,7 +879,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M4",
       "M2",
       "WW",
-      "MB",
+      "F3",
       "M4"
     ],
     [
@@ -952,7 +952,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "F2",
       "MB",
       "MB",
-      "MB",
+      "F1",
       "M1",
       "M1",
       "M1",
@@ -1050,7 +1050,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "M1",
       "M1",
       "M1",
-      "MB",
+      "F2",
       "WW",
       "M4"
     ]
@@ -1061,10 +1061,6 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
       "symbol": "M2",
       "weight": 1000
     },
@@ -1077,27 +1073,11 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
+      "symbol": "F1",
+      "weight": 1000
+    },
+    {
       "symbol": "F3",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
-      "symbol": "M2",
       "weight": 1000
     },
     {
@@ -1107,54 +1087,6 @@ window.GOLDEN_EMPIRE_CONFIG = {
     {
       "symbol": "F5",
       "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
-      "symbol": "M1",
-      "weight": 1000
-    },
-    {
-      "symbol": "M2",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
-      "symbol": "F5",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "F2",
-      "weight": 1000
-    },
-    {
-      "symbol": "F3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M2",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
     },
     {
       "symbol": "M1",
@@ -1165,98 +1097,6 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F1",
-      "weight": 1000
-    },
-    {
-      "symbol": "F5",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F2",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F1",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "F1",
-      "weight": 1000
-    },
-    {
-      "symbol": "F5",
-      "weight": 1000
-    },
-    {
-      "symbol": "F1",
-      "weight": 1000
-    },
-    {
-      "symbol": "F2",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
       "symbol": "M2",
       "weight": 1000
     },
@@ -1265,7 +1105,11 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
-      "symbol": "M4",
+      "symbol": "MB",
+      "weight": 1
+    },
+    {
+      "symbol": "F1",
       "weight": 1000
     },
     {
@@ -1277,39 +1121,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
-      "symbol": "M2",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
       "symbol": "F5",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
       "weight": 1000
     },
     {
@@ -1317,7 +1129,27 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
+      "symbol": "M3",
+      "weight": 1000
+    },
+    {
       "symbol": "M2",
+      "weight": 1000
+    },
+    {
+      "symbol": "F2",
+      "weight": 1000
+    },
+    {
+      "symbol": "M4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F1",
+      "weight": 1000
+    },
+    {
+      "symbol": "F3",
       "weight": 1000
     },
     {
@@ -1326,86 +1158,6 @@ window.GOLDEN_EMPIRE_CONFIG = {
     },
     {
       "symbol": "F5",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "F2",
-      "weight": 1000
-    },
-    {
-      "symbol": "F3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M2",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
-      "symbol": "F3",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F1",
-      "weight": 1000
-    },
-    {
-      "symbol": "F5",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "F4",
-      "weight": 1000
-    },
-    {
-      "symbol": "M3",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
-      "weight": 1000
-    },
-    {
-      "symbol": "MB",
-      "weight": 1
-    },
-    {
-      "symbol": "F2",
-      "weight": 1000
-    },
-    {
-      "symbol": "F1",
-      "weight": 1000
-    },
-    {
-      "symbol": "M4",
       "weight": 1000
     },
     {
@@ -1413,11 +1165,39 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
-      "symbol": "M2",
+      "symbol": "M3",
       "weight": 1000
     },
     {
       "symbol": "M2",
+      "weight": 1000
+    },
+    {
+      "symbol": "F2",
+      "weight": 1000
+    },
+    {
+      "symbol": "M4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F1",
+      "weight": 1000
+    },
+    {
+      "symbol": "F3",
+      "weight": 1000
+    },
+    {
+      "symbol": "F4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F5",
+      "weight": 1000
+    },
+    {
+      "symbol": "M1",
       "weight": 1000
     },
     {
@@ -1429,7 +1209,11 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1
     },
     {
-      "symbol": "F5",
+      "symbol": "F2",
+      "weight": 1000
+    },
+    {
+      "symbol": "M4",
       "weight": 1000
     },
     {
@@ -1437,7 +1221,7 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
-      "symbol": "F2",
+      "symbol": "F3",
       "weight": 1000
     },
     {
@@ -1445,7 +1229,15 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
-      "symbol": "F1",
+      "symbol": "F5",
+      "weight": 1000
+    },
+    {
+      "symbol": "M1",
+      "weight": 1000
+    },
+    {
+      "symbol": "M3",
       "weight": 1000
     },
     {
@@ -1453,8 +1245,1032 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "weight": 1000
     },
     {
+      "symbol": "F2",
+      "weight": 1000
+    },
+    {
+      "symbol": "M4",
+      "weight": 1000
+    },
+    {
+      "symbol": "MB",
+      "weight": 1
+    },
+    {
       "symbol": "F3",
       "weight": 1000
+    },
+    {
+      "symbol": "F4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F5",
+      "weight": 1000
+    },
+    {
+      "symbol": "M1",
+      "weight": 1000
+    },
+    {
+      "symbol": "M3",
+      "weight": 1000
+    },
+    {
+      "symbol": "M2",
+      "weight": 1000
+    },
+    {
+      "symbol": "F2",
+      "weight": 1000
+    },
+    {
+      "symbol": "M4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F1",
+      "weight": 1000
+    },
+    {
+      "symbol": "F3",
+      "weight": 1000
+    },
+    {
+      "symbol": "F4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F5",
+      "weight": 1000
+    },
+    {
+      "symbol": "MB",
+      "weight": 1
+    },
+    {
+      "symbol": "M3",
+      "weight": 1000
+    },
+    {
+      "symbol": "M2",
+      "weight": 1000
+    },
+    {
+      "symbol": "F2",
+      "weight": 1000
+    },
+    {
+      "symbol": "M4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F1",
+      "weight": 1000
+    },
+    {
+      "symbol": "F3",
+      "weight": 1000
+    },
+    {
+      "symbol": "F4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F5",
+      "weight": 1000
+    },
+    {
+      "symbol": "M1",
+      "weight": 1000
+    },
+    {
+      "symbol": "M3",
+      "weight": 1000
+    },
+    {
+      "symbol": "M2",
+      "weight": 1000
+    },
+    {
+      "symbol": "MB",
+      "weight": 1
+    },
+    {
+      "symbol": "M4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F1",
+      "weight": 1000
+    },
+    {
+      "symbol": "F3",
+      "weight": 1000
+    },
+    {
+      "symbol": "F4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F5",
+      "weight": 1000
+    },
+    {
+      "symbol": "M1",
+      "weight": 1000
+    },
+    {
+      "symbol": "M3",
+      "weight": 1000
+    },
+    {
+      "symbol": "M2",
+      "weight": 1000
+    },
+    {
+      "symbol": "F2",
+      "weight": 1000
+    },
+    {
+      "symbol": "M4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F1",
+      "weight": 1000
+    },
+    {
+      "symbol": "F3",
+      "weight": 1000
+    },
+    {
+      "symbol": "MB",
+      "weight": 1
+    },
+    {
+      "symbol": "F5",
+      "weight": 1000
+    },
+    {
+      "symbol": "M1",
+      "weight": 1000
+    },
+    {
+      "symbol": "M3",
+      "weight": 1000
+    },
+    {
+      "symbol": "M2",
+      "weight": 1000
+    },
+    {
+      "symbol": "F2",
+      "weight": 1000
+    },
+    {
+      "symbol": "M4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F1",
+      "weight": 1000
+    },
+    {
+      "symbol": "F3",
+      "weight": 1000
+    },
+    {
+      "symbol": "F4",
+      "weight": 1000
+    },
+    {
+      "symbol": "F5",
+      "weight": 1000
+    },
+    {
+      "symbol": "M1",
+      "weight": 1000
+    },
+    {
+      "symbol": "MB",
+      "weight": 1
+    }
+  ],
+  "frameReels": [
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ],
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ],
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ],
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ],
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ]
+  ],
+  "fgFrameReels": [
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ],
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ],
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ],
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ],
+    [
+      "FRAME",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH",
+      "GH"
+    ]
+  ],
+  "hnsFrameReels": [
+    [
+      {
+        "symbol": "GH",
+        "weight": 961
+      },
+      {
+        "symbol": "FRAME",
+        "weight": 39
+      }
+    ],
+    [
+      {
+        "symbol": "GH",
+        "weight": 966
+      },
+      {
+        "symbol": "FRAME",
+        "weight": 34
+      }
+    ],
+    [
+      {
+        "symbol": "GH",
+        "weight": 964
+      },
+      {
+        "symbol": "FRAME",
+        "weight": 36
+      }
+    ]
+  ],
+  "topUpDraw": [
+    {
+      "kind": "Coin",
+      "weight": 50
+    },
+    {
+      "kind": "Frame",
+      "weight": 50
     }
   ],
   "mbTables": [
@@ -1463,43 +2279,43 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "rows": [
         {
           "entry": 40,
-          "weight": 3927
+          "weight": 5047
         },
         {
           "entry": 80,
-          "weight": 764
+          "weight": 232
         },
         {
           "entry": 160,
-          "weight": 205
+          "weight": 62
         },
         {
           "entry": 240,
-          "weight": 74
+          "weight": 22
         },
         {
           "entry": 320,
-          "weight": 79
+          "weight": 23
         },
         {
           "entry": 400,
-          "weight": 255
+          "weight": 77
         },
         {
           "entry": 800,
-          "weight": 122
+          "weight": 37
         },
         {
           "entry": 1200,
-          "weight": 7
+          "weight": 2
         },
         {
           "entry": 1600,
-          "weight": 10
+          "weight": 3
         },
         {
           "entry": 4000,
-          "weight": 90
+          "weight": 28
         },
         {
           "entry": "Mini",
@@ -1520,43 +2336,43 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "rows": [
         {
           "entry": 40,
-          "weight": 3159
+          "weight": 4464
         },
         {
           "entry": 80,
-          "weight": 631
+          "weight": 285
         },
         {
           "entry": 160,
-          "weight": 179
+          "weight": 80
         },
         {
           "entry": 240,
-          "weight": 67
+          "weight": 30
         },
         {
           "entry": 320,
-          "weight": 76
+          "weight": 34
         },
         {
           "entry": 400,
-          "weight": 260
+          "weight": 117
         },
         {
           "entry": 800,
-          "weight": 162
+          "weight": 73
         },
         {
           "entry": 1200,
-          "weight": 12
+          "weight": 5
         },
         {
           "entry": 1600,
-          "weight": 23
+          "weight": 10
         },
         {
           "entry": 4000,
-          "weight": 964
+          "weight": 435
         },
         {
           "entry": "Mini",
@@ -1577,55 +2393,55 @@ window.GOLDEN_EMPIRE_CONFIG = {
       "rows": [
         {
           "entry": 160,
-          "weight": 713
+          "weight": 3619
         },
         {
           "entry": 240,
-          "weight": 692
+          "weight": 275
         },
         {
           "entry": 320,
-          "weight": 673
+          "weight": 267
         },
         {
           "entry": 400,
-          "weight": 656
+          "weight": 260
         },
         {
           "entry": 800,
-          "weight": 572
+          "weight": 227
         },
         {
           "entry": 1200,
-          "weight": 498
+          "weight": 197
         },
         {
           "entry": 1600,
-          "weight": 434
+          "weight": 172
         },
         {
           "entry": 2000,
-          "weight": 379
+          "weight": 151
         },
         {
           "entry": 2400,
-          "weight": 330
+          "weight": 132
         },
         {
           "entry": 3200,
-          "weight": 251
+          "weight": 100
         },
         {
           "entry": 4000,
-          "weight": 191
+          "weight": 76
         },
         {
           "entry": 6000,
-          "weight": 96
+          "weight": 38
         },
         {
           "entry": 8000,
-          "weight": 48
+          "weight": 19
         },
         {
           "entry": "Mini",
@@ -1660,27 +2476,27 @@ window.GOLDEN_EMPIRE_CONFIG = {
     {
       "count": 1,
       "yes": 1,
-      "no": 1349
+      "no": 1014
     },
     {
       "count": 2,
       "yes": 1,
-      "no": 274
+      "no": 206
     },
     {
       "count": 3,
       "yes": 1,
-      "no": 80
+      "no": 60
     },
     {
       "count": 4,
       "yes": 1,
-      "no": 46
+      "no": 35
     },
     {
       "count": 5,
       "yes": 1,
-      "no": 19
+      "no": 14
     }
   ],
   "jackpots": [
@@ -1715,10 +2531,12 @@ window.GOLDEN_EMPIRE_CONFIG = {
     "FG Trigger SC1": 3,
     "FG Award": 6,
     "FG Retrigger Award": 6,
-    "HnS Auto Trigger MB": 6,
+    "HnS Auto Trigger Items": 6,
     "HnS Respins": 3,
     "HnS Weighted Positions": 1,
     "Grand MB Count": 15,
-    "Denomination Cents": 1
+    "Denomination Cents": 1,
+    "HnS Countdown Coins": 6,
+    "Encore Imperial Count": 6
   }
 };

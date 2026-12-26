@@ -14,8 +14,8 @@ import { Background, Banner, Hud, MessageBar, Meters, Title } from './view/chrom
 import { GridView } from './view/GridView.ts';
 import { HnsView } from './view/HnsView.ts';
 import { allCreditValues } from './view/coins.ts';
-import { Particles } from './view/Particles.ts';
-import { glowTexture, Pot } from './view/Pot.ts';
+import { DragonBar } from './view/DragonBar.ts';
+import { glowTexture, Particles } from './view/Particles.ts';
 
 /** Credits added by Cash In, and loaded into the machine at start. */
 const CASH_IN = 5_000;
@@ -49,7 +49,7 @@ const art = await createSymbolArt(app.renderer);
 
 const background = new Background(anim);
 const glow = glowTexture(app.renderer);
-const pot = new Pot(glow, anim);
+const bar = new DragonBar(glow, anim);
 const particles = new Particles(glow, anim);
 const grid = new GridView(cfg, art, anim);
 const hns = new HnsView(cfg, art, anim);
@@ -59,7 +59,7 @@ const meters = new Meters(cfg.jackpots.map((j) => j.name), anim);
 const message = new MessageBar();
 const banner = new Banner(anim);
 const hud = new Hud(cfg.bet);
-root.addChild(background, new Title(), meters, pot, grid, hns, particles, message, hud, banner);
+root.addChild(background, new Title(), meters, bar, grid, hns, particles, message, hud, banner);
 
 // Display-only starting position (not an outcome).
 grid.snapTo(cfg.baseReels.map((s) => Math.floor(Math.random() * s.length)));
@@ -83,7 +83,7 @@ const waitForSpin = (prompt: string) => new Promise<void>((resolve) => {
   };
 });
 art.prebake(allCreditValues(cfg));
-const presenter = new Presenter(cfg, { background, grid, hns, meters, message, banner, hud, pot, particles }, anim, waitForSpin);
+const presenter = new Presenter(cfg, { background, grid, hns, meters, message, banner, hud, bar, particles }, anim, waitForSpin);
 
 let forced: Scenario | null = null;
 let forcedTable: number | undefined;
@@ -97,6 +97,14 @@ const panel = new DebugPanel(cfg, {
   useSeed: (seed) => { rng = seed === null ? new CryptoRandom() : new MersenneTwister(seed); },
   addCredits: (n) => { state.credits += n; if (!busy) hud.setBalance(state.credits); refreshSpin(); },
 });
+
+/** Frame overlay stops that show no frame on any reel (debug). */
+function blankFrameStops(): number[] {
+  return cfg.frameReels.map((s) => {
+    const ok = s.map((_, i) => i).filter((i) => ![0, 1, 2].some((k) => s[(i + k) % s.length]));
+    return ok[Math.floor(Math.random() * ok.length)] ?? 0;
+  });
+}
 
 function refreshSpin() {
   hud.setSpinState(busy ? 'busy' : state.credits >= cfg.bet ? 'ready' : 'disabled');
@@ -118,6 +126,9 @@ async function spin() {
     const stops = findStops(cfg, forced);
     if (stops) opts.forceBaseStops = stops;
     else console.warn(`No stops found for scenario ${forced}`);
+    // The random trigger: blank frame overlay, and the trigger draw forced to fire.
+    if (forced === 'draw') { opts.forceHnsDraw = true; opts.forceFrameStops = blankFrameStops(); }
+    if (forced === 'fg+hns') opts.forceHnsDraw = true;
     forced = null;
     panel.clearPending();
   }

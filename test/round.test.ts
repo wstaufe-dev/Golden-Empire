@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   breakdownTotal, cashIn, cashOut, createState, playRound, MersenneTwister, SettlementError, settleRound,
-  type GameConfig, type GameEvent, type HnsRespinEvent,
+  type GameConfig, type GameEvent, type HnsRespinEvent, type RawConfig,
 } from '../src/engine/index.ts';
 import { customConfig, realConfig } from './helpers.ts';
 
@@ -13,6 +13,11 @@ const play = (cfg: GameConfig, seed = 1, state = createState(cfg, BIG)) => {
   const result = playRound(cfg, state, new MersenneTwister(seed));
   settleRound(state, result);
   return { result, state };
+};
+/** Overlay strips with no frames, so a scenario's coins alone decide the trigger. */
+const noFrames = (r: RawConfig) => {
+  r.frameReels = r.frameReels.map(() => ['GH', 'GH', 'GH']);
+  r.fgFrameReels = r.fgFrameReels.map(() => ['GH', 'GH', 'GH']);
 };
 const ofType = <T extends GameEvent['type']>(events: GameEvent[], t: T) =>
   events.filter((e): e is Extract<GameEvent, { type: T }> => e.type === t);
@@ -93,7 +98,11 @@ describe('MB values', () => {
           last = e;
           expect(e.mbPrizes.map((m) => m.cell)).toEqual(e.grid.flatMap((s, c) => (s === cfg.money ? [c] : [])));
         } else if (e.type === 'hnsStart') {
-          expect(e.locks.map((l) => ({ cell: l.cell, prize: l.prize }))).toEqual(last!.mbPrizes);
+          const topCoins = last!.topUps.filter((t) => t.kind === 'coin').map((t) => ({ cell: t.cell, prize: t.prize }));
+          const expected = [...last!.mbPrizes, ...topCoins].sort((a, b) => a.cell - b.cell);
+          expect(e.locks.map((l) => ({ cell: l.cell, prize: l.prize }))).toEqual(expected);
+          const topFrames = last!.topUps.filter((t) => t.kind === 'frame').map((t) => t.cell);
+          expect(e.frames).toEqual([...last!.frames, ...topFrames].sort((a, b) => a - b));
           checked++;
         }
       }
@@ -138,8 +147,9 @@ describe('triggers', () => {
   it.each([
     [1, 0, null],
     [0, 1, 'never'],
-  ])('uses the 1–5 MB draw table (yes %i, no %i)', (yes, no, never) => {
+  ])('uses the 1–5 item draw table (yes %i, no %i)', (yes, no, never) => {
     const cfg = customConfig((r) => {
+      noFrames(r);
       r.hnsTrigger = r.hnsTrigger.map((t) => ({ ...t, yes, no }));
       r.baseReels = [['MB', 'F1', 'F2'], ['F3', 'F4', 'F5'], ['F3', 'F4', 'F5'], ['F1', 'F2', 'F3'], ['F1', 'F2', 'F3']];
     });
@@ -148,10 +158,31 @@ describe('triggers', () => {
     expect(base.mbCount).toBe(1);
     expect(base.hnsTrigger).toBe(never ? null : 'draw');
     expect(ofType(result.events, 'hnsStart')).toHaveLength(never ? 0 : 1);
+    if (!never) {
+      // The random trigger tops the screen up to 6 items, each a coin or a frame on a free position.
+      expect(base.topUps).toHaveLength(5);
+      const start = ofType(result.events, 'hnsStart')[0];
+      expect(start.locks.length + start.frames.length).toBe(6);
+    }
+  });
+
+  it('counts frames toward the trigger, a framed coin as two', () => {
+    const cfg = customConfig((r) => {
+      noFrames(r);
+      r.hnsTrigger = r.hnsTrigger.map((t) => ({ ...t, yes: 0, no: 1 }));
+      r.baseReels = [['MB', 'MB', 'MB'], ['F3', 'F4', 'F5'], ['F3', 'F4', 'F5'], ['F1', 'F2', 'F3'], ['F1', 'F2', 'F3']];
+      r.frameReels[0] = ['FRAME', 'FRAME', 'FRAME']; // framed coins on reel 1: 3 coins + 3 frames = 6
+    });
+    const result = playRound(cfg, createState(cfg, BIG), new MersenneTwister(5));
+    const base = ofType(result.events, 'spin')[0];
+    expect([base.mbCount, base.frames.length, base.itemCount]).toEqual([3, 3, 6]);
+    const start = ofType(result.events, 'hnsStart')[0];
+    expect(start).toMatchObject({ trigger: 'auto', respins: null, frames: [0, 1, 2] }); // 3 coins: unlimited spins
   });
 
   it('auto-triggers on 6 MB', () => {
     const cfg = customConfig((r) => {
+      noFrames(r);
       r.hnsTrigger = r.hnsTrigger.map((t) => ({ ...t, yes: 0, no: 1 }));
       r.baseReels = [['MB', 'MB', 'MB'], ['MB', 'MB', 'MB'], ['F3', 'F4', 'F5'], ['F1', 'F2', 'F3'], ['F1', 'F2', 'F3']];
     });
@@ -200,7 +231,7 @@ describe('MB table draw', () => {
 
 describe('Grand jackpot', () => {
   it('pays the Grand immediately when the trigger spin shows 15 MB', () => {
-    const cfg = customConfig((r) => { r.baseReels = solidReels('MB', 'MB', 'MB', 'MB', 'MB'); });
+    const cfg = customConfig((r) => { noFrames(r); r.baseReels = solidReels('MB', 'MB', 'MB', 'MB', 'MB'); });
     const state = createState(cfg, BIG);
     const result = playRound(cfg, state, new MersenneTwister(1));
     expect(ofType(result.events, 'hnsRespin')).toHaveLength(0);
@@ -213,14 +244,44 @@ describe('Grand jackpot', () => {
   it('pays the Grand when Hold & Spin fills the screen', () => {
     // HnS reel of nothing but MB: the first respin fills every unweighted position, and the weighted one too.
     const cfg = customConfig((r) => {
+      noFrames(r);
       r.baseReels = [['MB', 'MB', 'MB'], ['MB', 'MB', 'MB'], ['F3', 'F4', 'F5'], ['F1', 'F2', 'F3'], ['F1', 'F2', 'F3']];
       r.hnsReel = [{ symbol: 'MB', weight: 1 }];
+      r.hnsFrameReels = r.hnsFrameReels.map(() => [{ symbol: 'FRAME', weight: 1 }]); // all imperial: still no Encore
     });
     const result = playRound(cfg, createState(cfg, BIG), new MersenneTwister(1));
     const end = ofType(result.events, 'hnsEnd')[0];
     expect(ofType(result.events, 'hnsRespin')).toHaveLength(1);
     expect(end.lockedCount).toBe(15);
     expect(end.grand).toBe(1_000_000);
+    expect(end.levels).toBe(1); // a blackout ends the bonus, Encore or not
+    expect(ofType(result.events, 'hnsLevelEnd')[0]).toMatchObject({ blackout: true, encore: false, imperialCount: 15 });
+  });
+});
+
+describe('Hold & Spin Encore', () => {
+  it('keeps the imperial coins, clears every frame and other coin, and pays the kept coins again', () => {
+    // 6 coins on reels 1–2, framed; no coins land later, a frame lands everywhere on the first level only.
+    const cfg = customConfig((r) => {
+      noFrames(r);
+      r.baseReels = [['MB', 'MB', 'MB'], ['MB', 'MB', 'MB'], ['F3', 'F4', 'F5'], ['F1', 'F2', 'F3'], ['F1', 'F2', 'F3']];
+      // Coins all but never land (1 stop in 100,000, seeded).
+      r.hnsReel = [{ symbol: 'MB', weight: 1 }, ...Array.from({ length: 99_999 }, () => ({ symbol: 'F1', weight: 1000 }))];
+      r.hnsFrameReels = [[{ symbol: 'FRAME', weight: 1 }], [{ symbol: 'GH', weight: 1000000 }, { symbol: 'FRAME', weight: 1 }]];
+    });
+    const result = playRound(cfg, createState(cfg, BIG), new MersenneTwister(4));
+    const levelEnds = ofType(result.events, 'hnsLevelEnd');
+    expect(levelEnds.map((e) => [e.level, e.imperialCount, e.encore])).toEqual([[1, 6, true], [2, 0, false]]);
+    const encore = ofType(result.events, 'encoreStart')[0];
+    expect(encore.kept.map((l) => l.cell)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(encore.clearedCoins).toEqual([]);
+    expect(encore.clearedFrames).toEqual([...Array(15).keys()]);
+    expect(encore.respins).toBe(3);
+    // Each level pays the same six coins.
+    expect(levelEnds[1].awards.map((a) => a.prize)).toEqual(levelEnds[0].awards.map((a) => a.prize));
+    const end = ofType(result.events, 'hnsEnd')[0];
+    expect(end.levels).toBe(2);
+    expect(end.total).toBe(levelEnds[0].creditTotal + levelEnds[0].jackpotTotal + levelEnds[1].creditTotal + levelEnds[1].jackpotTotal);
   });
 });
 
@@ -238,23 +299,53 @@ describe('Hold & Spin and round invariants over many seeded rounds', () => {
       expect(breakdownTotal(r.breakdown)).toBe(r.totalWin);
       if (r.events.some((e) => e.type === 'freeGamesStart')) fgSeen++;
 
-      let locked = new Set<number>();
-      let respinsLeft = 0;
+      let coins = new Set<number>();
+      let frames = new Set<number>();
+      let respinsLeft: number | null = 0;
+      let level = 1;
+      let levelPaid = 0;
       for (const e of r.events) {
-        if (e.type === 'hnsStart') {
+        if (e.type === 'spin') {
+          expect(e.itemCount).toBe(e.mbCount + e.frames.length);
+          if (e.hnsTrigger === 'auto') expect(e.itemCount).toBeGreaterThanOrEqual(cfg.hnsAutoTrigger);
+          if (e.hnsTrigger === 'draw') expect(e.itemCount + e.topUps.length).toBe(cfg.hnsAutoTrigger);
+          if (e.hnsTrigger !== 'draw') expect(e.topUps).toEqual([]);
+        } else if (e.type === 'hnsStart') {
           hnsSeen++;
-          locked = new Set(e.locks.map((l) => l.cell));
+          coins = new Set(e.locks.map((l) => l.cell));
+          frames = new Set(e.frames);
           respinsLeft = e.respins;
-          expect(respinsLeft).toBe(cfg.hnsRespins);
+          level = 1;
+          levelPaid = 0;
+          expect(e.locks.length + e.frames.length).toBeGreaterThanOrEqual(cfg.hnsAutoTrigger);
+          expect(respinsLeft).toBe(coins.size >= cfg.hnsCountdownCoins ? cfg.hnsRespins : null);
         } else if (e.type === 'hnsRespin') {
-          checkRespin(cfg, e, locked, respinsLeft);
-          for (const l of e.newLocks) locked.add(l.cell);
+          expect(e.level).toBe(level);
+          checkRespin(cfg, e, coins, frames, respinsLeft);
+          for (const l of e.newLocks) coins.add(l.cell);
+          for (const f of e.newFrames) frames.add(f);
           respinsLeft = e.respinsLeft;
+          expect(e.imperialCount).toBe([...coins].filter((c) => frames.has(c)).length);
+        } else if (e.type === 'hnsLevelEnd') {
+          expect(e.level).toBe(level);
+          expect(e.awards.map((a) => a.cell)).toEqual([...coins].sort((a, b) => a - b));
+          expect(respinsLeft === 0 || coins.size === 15).toBe(true);
+          expect(e.blackout).toBe(coins.size >= cfg.grandMbCount);
+          expect(e.grand > 0).toBe(e.blackout);
+          expect(e.encore).toBe(!e.blackout && e.imperialCount >= cfg.encoreImperialCount);
+          levelPaid += e.creditTotal + e.jackpotTotal + e.grand;
+        } else if (e.type === 'encoreStart') {
+          level++;
+          expect(e.level).toBe(level);
+          expect(e.kept.map((l) => l.cell)).toEqual([...coins].filter((c) => frames.has(c)).sort((a, b) => a - b));
+          coins = new Set(e.kept.map((l) => l.cell));
+          frames = new Set();
+          respinsLeft = e.respins;
         } else if (e.type === 'hnsEnd') {
-          expect(e.lockedCount).toBe(locked.size);
-          expect(respinsLeft === 0 || locked.size === 15).toBe(true);
-          expect(e.grand > 0).toBe(locked.size >= cfg.grandMbCount);
+          expect(e.levels).toBe(level);
+          expect(e.lockedCount).toBe(coins.size);
           expect(e.total).toBe(e.creditTotal + e.jackpotTotal + e.grand);
+          expect(e.total).toBe(levelPaid);
         }
       }
     }
@@ -263,14 +354,18 @@ describe('Hold & Spin and round invariants over many seeded rounds', () => {
   });
 });
 
-function checkRespin(cfg: GameConfig, e: HnsRespinEvent, locked: Set<number>, before: number) {
-  const unlocked = [...Array(15).keys()].filter((c) => !locked.has(c));
-  expect(e.landed.map((l) => l.cell)).toEqual(unlocked);
-  expect(e.weightedCells).toHaveLength(Math.min(cfg.hnsWeightedPositions, unlocked.length));
-  for (const c of e.weightedCells) expect(unlocked).toContain(c);
+function checkRespin(cfg: GameConfig, e: HnsRespinEvent, coins: Set<number>, frames: Set<number>, before: number | null) {
+  const cells = [...Array(15).keys()];
+  const noCoin = cells.filter((c) => !coins.has(c));
+  expect(e.landed.map((l) => l.cell)).toEqual(noCoin);
+  expect(e.frameLanded.map((l) => l.cell)).toEqual(cells.filter((c) => !frames.has(c)));
+  expect(e.weightedCells).toHaveLength(Math.min(cfg.hnsWeightedPositions, noCoin.length));
+  for (const c of e.weightedCells) expect(noCoin).toContain(c);
   const mbLanded = e.landed.filter((l) => l.symbol === cfg.money).map((l) => l.cell);
   expect(e.newLocks.map((l) => l.cell)).toEqual(mbLanded);
-  expect(e.respinsLeft).toBe(e.newLocks.length ? cfg.hnsRespins : before - 1);
+  expect(e.newFrames).toEqual(e.frameLanded.filter((l) => l.frame).map((l) => l.cell));
+  const held = coins.size + e.newLocks.length;
+  if (before === null) expect(e.respinsLeft).toBe(held >= cfg.hnsCountdownCoins ? cfg.hnsRespins : null);
+  else expect(e.respinsLeft).toBe(e.newLocks.length + e.newFrames.length ? cfg.hnsRespins : before - 1);
   for (const l of e.landed) expect(cfg.hnsReel[l.stop]).toBe(l.symbol);
 }
-
