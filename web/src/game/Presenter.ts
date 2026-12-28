@@ -112,8 +112,6 @@ export class Presenter {
               await v.particles.burst(v.bar.mouth, cellCentre(tu.cell), () => {}, { turbo: true, count: 8 });
               await v.grid.addTopUp(tu, this.t ? 120 : 260);
             }
-          } else if (!e.hnsTrigger) {
-            v.bar.settle();
           }
           if (e.hnsTrigger) {
             const cells = [...new Set([...e.mbPrizes.map((m) => m.cell), ...e.frames, ...e.topUps.map((tu) => tu.cell)])];

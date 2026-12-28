@@ -3,8 +3,9 @@
  *
  * Base game and free games: a gold-framed bar that fills with glowing gold
  * from the dragon's head. Coins and frames that land send sparks into it and
- * it creeps up and falls back at random: a tease only, it decides nothing.
- * When the engine's random trigger fires, the bar fills to the top.
+ * it may creep up at random, and it never goes down until a Hold & Spin
+ * ends, when it resets to 25%: a tease only, it decides nothing. When the
+ * engine's random trigger fires, the bar fills to the top.
  *
  * Hold & Spin: the bar becomes six jade pearl sockets that light one by one
  * with imperial coins, under a medallion counting the coins collected.
@@ -21,6 +22,10 @@ const HEAD_W = 96;
 const BODY_X = -BAR_W / 2 + HEAD_W / 2;
 const BODY_W = BAR_W - HEAD_W / 2;
 const PEARLS = 6;
+/** Where the gold starts, and where it resets to after Hold & Spin. */
+const RESET_LEVEL = 0.25;
+/** The gold never reaches the top on its own: only the random trigger fills it. */
+const TEASE_MAX = 0.92;
 
 const lin = (stops: [number, number][], horizontal = false) =>
   new FillGradient({
@@ -37,7 +42,7 @@ export class DragonBar extends Container {
   private readonly medallion = new Container();
   private readonly count: Text;
   private readonly fillLayer = new Container();
-  private level = 0;
+  private level = RESET_LEVEL;
   private glowLevel = 0;
   private lit = 0;
   private shimmer = 0;
@@ -196,17 +201,15 @@ export class DragonBar extends Container {
     return this.anim.tween(ms, (t) => { this.level = from + (to - from) * t; }, easeOutCubic);
   }
 
-  /** A spark reached the bar: it creeps up a random amount (a tease only). */
+  /**
+   * A spark reached the bar: the gold may creep up a random amount (a tease
+   * only). It never goes down here; it resets only after Hold & Spin.
+   */
   absorb() {
     this.glowLevel = Math.min(1, this.glowLevel + 0.6);
-    const step = 0.03 + Math.random() * 0.08;
-    void this.tweenLevel(Math.min(0.9, this.level + step), 380);
-  }
-
-  /** After a spin that triggered nothing: now and then the gold drains back. */
-  settle() {
-    if (this.level > 0.55 && Math.random() < 0.35) void this.tweenLevel(0.15 + Math.random() * 0.35, 900);
-    else if (Math.random() < 0.15) void this.tweenLevel(Math.max(0, this.level - 0.05), 600);
+    if (Math.random() < 0.4) return;
+    const to = Math.min(TEASE_MAX, this.level + 0.02 + Math.random() * 0.06);
+    if (to > this.level) void this.tweenLevel(to, 380);
   }
 
   /** The random trigger fired: fill to the top and flash. */
@@ -222,7 +225,7 @@ export class DragonBar extends Container {
     this.pearlLayer.visible = on;
     this.medallion.visible = on;
     if (on) { this.setPearls(0, true); this.setCollected(0); }
-    else { this.level = 0.1 + Math.random() * 0.25; this.scale.set(1); }
+    else { this.level = RESET_LEVEL; this.scale.set(1); }
   }
 
   setCollected(n: number) {

@@ -2,8 +2,7 @@
 
 Golden Empire: a 5 × 3 slot prototype whose playable game and Monte Carlo
 simulator share one math engine. It starts from the Golden Fortune prototype;
-its Hold & Spin adds jade frames from overlay reels (design in progress, see
-HANDOFF.md). Read [`HANDOFF.md`](HANDOFF.md) for status and open
+its Hold & Spin adds jade frames from overlay reels (see HANDOFF.md). Read [`HANDOFF.md`](HANDOFF.md) for status and open
 items, [`README.md`](README.md) for setup and commands, and
 [`docs/RULES.md`](docs/RULES.md) for the game rules and math results.
 

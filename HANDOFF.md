@@ -34,8 +34,9 @@ free games, jackpots, Excel tools, simulator), with:
   coins (as gold coins, paying again), clear everything else and play
   another level; it repeats. A blackout pays the Grand once and ends the bonus.
 - **Dragon bar** in place of the bowl: in the base game and free games it
-  fills at random as coins and frames land (a tease) and fills up when the
-  random trigger fires; in Hold & Spin, six pearls light with imperial coins
+  may grow at random as coins and frames land (a tease; it never shrinks),
+  fills up when the random trigger fires, and resets to 25% after each
+  Hold & Spin; in Hold & Spin, six pearls light with imperial coins
   under a COLLECTED counter.
 - Macro workbook `math/GoldenEmpire.xlsm` (Tools tab, Export / Import
   buttons; the macro reads and checks the new tables) and its macro-free copy
