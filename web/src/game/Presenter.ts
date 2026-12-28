@@ -179,17 +179,22 @@ export class Presenter {
           const title = e.level === 1 ? 'HOLD & SPIN' : `ENCORE ${e.level - 1}`;
           v.message.set(`${title} · TOTAL ${money(hnsRunning)}`);
           await v.hns.collect(e.awards, (a) => {
+            // Every held coin pays at the end of each level: it rolls into the win meter as it is counted.
             hnsRunning += a.amount;
+            addWin(a.amount);
             v.message.set(`${title} · TOTAL ${money(hnsRunning)}`);
           }, this.t);
           await this.jackpotAwards(e.awards, e.meters);
           if (e.grand > 0) {
             hnsRunning += e.grand;
+            addWin(e.grand);
             v.meters.show(e.meters);
             await v.banner.countUp('GRAND JACKPOT', e.grand, this.t ? 600 : 3000);
             v.message.set(`${title} · TOTAL ${money(hnsRunning)}`);
           }
           if (e.encore) {
+            const levelWin = e.creditTotal + e.jackpotTotal;
+            await v.banner.countUp(`${title} WIN`, levelWin, this.t ? 400 : 1200);
             await v.bar.flashPearls(this.t);
             await v.banner.show('HOLD & SPIN ENCORE', `${e.imperialCount} IMPERIAL COINS STAY`, this.t ? 500 : 1600);
           }
@@ -207,7 +212,7 @@ export class Presenter {
         case 'hnsEnd': {
           if (hnsRunning !== e.total) console.error(`Hold & Spin showed ${hnsRunning} but paid ${e.total}`);
           await v.banner.countUp('HOLD & SPIN WIN', e.total, this.t ? 400 : 1600);
-          addWin(e.total);
+          // Already in the win meter: each level's coins (and any Grand) were added as they were counted.
           v.meters.show(e.meters);
           v.hns.visible = false;
           v.bar.setHoldMode(false);
